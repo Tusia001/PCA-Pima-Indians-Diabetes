@@ -1,10 +1,4 @@
-"""
-Moduł przygotowania danych dla Pima Indians Diabetes Database:
-- wczytanie pliku ARFF
-- podział na ciąg uczący i testujący (ze stratyfikacją)
-- obsługa biologicznie niemożliwych zer (imputacja medianą ze zbioru uczącego)
-- świadome balansowanie klas (wyłącznie na zbiorze uczącym!)
-"""
+# moduł przygotowania danych dla Pima Indians Diabetes Database
 
 import numpy as np
 import pandas as pd
@@ -14,10 +8,10 @@ from sklearn.model_selection import train_test_split
 
 FEATURE_NAMES_PL = {
     "preg": "Liczba ciąż",
-    "plas": "Glukoza (2h OGTT)",
+    "plas": "Stężenie glukozy w osoczu po 2 godzinach w doustnym teście tolerancji glukozy",
     "pres": "Ciśnienie rozkurczowe (mm Hg)",
-    "skin": "Grubość fałdu skórnego (mm)",
-    "insu": "Insulina (mu U/ml)",
+    "skin": "Grubość fałdu skórnego na tricepsie(mm)",
+    "insu": "2-godzinna insulina w surowicy (mu U/ml)",
     "mass": "BMI (kg/m^2)",
     "pedi": "Wskaźnik dziedziczności (pedigree)",
     "age": "Wiek (lata)",
@@ -25,11 +19,11 @@ FEATURE_NAMES_PL = {
 
 
 def load_pima_arff(filepath) -> tuple[pd.DataFrame, pd.Series]:
-    """Wczytuje plik .arff i zwraca (X, y), gdzie y: 0=tested_negative, 1=tested_positive."""
+    """wczytywanie plik .arff i zwraca (X, y), gdzie y: 0=tested_negative, 1=tested_positive."""
     data, meta = arff.loadarff(filepath)
     df = pd.DataFrame(data)
 
-    # Dekodowanie etykiet bajtowych z formatu ARFF
+    # dekodowanie etykiet bajtowych z formatu ARFF
     df["class"] = df["class"].apply(
         lambda v: v.decode("utf-8") if isinstance(v, bytes) else str(v)
     )
@@ -44,7 +38,7 @@ def split_data(
     test_size: float = 0.2,
     random_state: int = 42,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
-    """Dzieli dane na ciąg uczący i testujący z zachowaniem proporcji klas (stratify)."""
+    """dzielenie danych na ciąg uczący i testujący z zachowaniem proporcji klas (stratify)."""
     return train_test_split(
         X, y, test_size=test_size, random_state=random_state, stratify=y
     )
@@ -56,7 +50,7 @@ def impute_missing_zeros(
     zero_cols: list[str],
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
     """
-    Zamienia wartości 0 w wybranych kolumnach na medianę wyznaczoną WYŁĄCZNIE
+    zamienia wartości 0 w wybranych kolumnach na medianę wyznaczoną
     na zbiorze uczącym (zapobiega wyciekowi danych ze zbioru testowego).
     """
     X_tr = X_train.copy()
@@ -79,12 +73,12 @@ def impute_missing_zeros(
 def _smote_numpy(
     X_min: np.ndarray, n_to_generate: int, k: int = 5, random_state: int = 42
 ) -> np.ndarray:
-    """Prosta implementacja SMOTE w numpy: interpolacja między sąsiadami klasy mniejszościowej."""
+    """implementacja SMOTE w numpy: interpolacja między sąsiadami klasy mniejszościowej"""
     rng = np.random.default_rng(random_state)
     n_min = len(X_min)
     k = min(k, n_min - 1)
 
-    # Odległości euklidesowe między próbkami klasy mniejszościowej
+    # odległości euklidesowe między próbkami klasy mniejszościowej
     dists = np.linalg.norm(X_min[:, None, :] - X_min[None, :, :], axis=2)
     np.fill_diagonal(dists, np.inf)
     nn_indices = np.argsort(dists, axis=1)[:, :k]
@@ -107,8 +101,8 @@ def balance_training_data(
     random_state: int = 42,
 ) -> tuple[np.ndarray, np.ndarray]:
     """
-    Balansuje WYŁĄCZNIE zbiór uczący. Zbiór testowy musi pozostać niezbalansowany,
-    aby odzwierciedlał rzeczywisty rozkład populacji!
+    balansowanie wyłącznie zbioru uczącego. Zbiór testowy musi pozostać niezbalansowany
+    aby odzwierciedlał rzeczywisty rozkład populacji
 
     Dostępne metody:
     - 'none'        : bez balansowania (oryginalny rozkład ~65% / 35%)
