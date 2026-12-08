@@ -8,8 +8,7 @@ class PCA:
     ---------
     n_components : int, float lub None
         - int >= 1: dokładna liczba głównych składowych do zachowania.
-        - float (0 < n_components < 1): minimalny skumulowany udział
-          wyjaśnionej wariancji (np. 0.90 oznacza >= 90% wariancji).
+        - float (0 < n_components < 1): minimalny skumulowany udział wyjaśnionej wariancji (np. 0.90 oznacza >= 90% wariancji).
         - None: zachowuje wszystkie składowe.
     standardize : bool, domyślnie True
         Czy oprócz centrowania (odjęcia średniej) przeskalować cechy przez
