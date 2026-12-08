@@ -1,16 +1,8 @@
-"""
-Własna implementacja algorytmu PCA (Principal Component Analysis)
-oparta na notebooku PCA.ipynb (numpy: centrowanie/standaryzacja,
-macierz kowariancji, np.linalg.eigh, sortowanie wartości własnych,
-wybór k głównych składowych i projekcja).
-"""
-
 import numpy as np
-
 
 class PCA:
     """
-    Własna implementacja PCA (bez użycia sklearn.decomposition.PCA).
+    Implementacja algorytmu PCA
 
     Parametry
     ---------
@@ -22,7 +14,7 @@ class PCA:
     standardize : bool, domyślnie True
         Czy oprócz centrowania (odjęcia średniej) przeskalować cechy przez
         odchylenie standardowe (standaryzacja Z-score).
-        Niezbędne, gdy cechy mają różne jednostki i skale (jak w Pima Diabetes).
+        Wymagane w przypadku danych z różnych skal i jednostek.
     """
 
     def __init__(self, n_components=None, standardize=True):
@@ -41,15 +33,15 @@ class PCA:
         self.components_ = None  # macierz projekcji W_k (n_features x k)
 
     def fit(self, X: np.ndarray) -> "PCA":
-        """Wyznacza parametry PCA wyłącznie na podstawie macierzy X (zbiór uczący)."""
+        """Wyznaczanie parametrów PCA na podstawie macierzy X (zbiór uczący)."""
         X = np.asarray(X, dtype=np.float64)
         n_samples, n_features = X.shape
 
-        # 1. Średnia każdej cechy i centrowanie (jak w PCA.ipynb)
+        # 1. Średnia i centrowanie
         self.mean_ = np.mean(X, axis=0)
         X_norm = X - self.mean_
 
-        # 2. Opcjonalna standaryzacja (kluczowa dla cech o różnych skalach)
+        # 2. Standaryzacja
         if self.standardize:
             self.std_ = np.std(X, axis=0, ddof=1)
             # Zabezpieczenie przed dzieleniem przez 0 dla cech stałych
@@ -58,14 +50,13 @@ class PCA:
         else:
             self.std_ = np.ones(n_features, dtype=np.float64)
 
-        # 3. Macierz kowariancji: (X^T @ X) / (n - 1) (odpowiednik np.cov(..., rowvar=False))
+        # 3. Macierz kowariancji: (X^T @ X) / (n - 1)
         self.covariance_matrix_ = (X_norm.T @ X_norm) / (n_samples - 1)
 
         # 4. Wartości własne i wektory własne macierzy symetrycznej (eigh)
         eigenvalues, eigenvectors = np.linalg.eigh(self.covariance_matrix_)
 
         # 5. Sortowanie malejąco według wartości własnych
-        # (Poprawka względem PCA.ipynb, gdzie przy W_2 wzięto nieposortowane eigenvectors[:, :2])
         order = np.argsort(eigenvalues)[::-1]
         self.eigenvalues_ = eigenvalues[order]
         self.eigenvectors_ = eigenvectors[:, order]
@@ -91,7 +82,7 @@ class PCA:
         return self
 
     def transform(self, X: np.ndarray) -> np.ndarray:
-        """Rzutuje dane X na wybrane główne składowe (używając średniej i std ze zbioru uczącego)."""
+        """Rzutowanie danych X na wybrane główne składowe (używając średniej i std ze zbioru uczącego)."""
         if self.components_ is None:
             raise RuntimeError("Najpierw wywołaj metodę fit(X_train).")
 
@@ -100,5 +91,5 @@ class PCA:
         return X_norm @ self.components_
 
     def fit_transform(self, X: np.ndarray) -> np.ndarray:
-        """Dopasowuje PCA do X i zwraca przetransformowaną macierz."""
+        """Dopasowanie PCA do X i zwracanie przetransformowanej macierzy."""
         return self.fit(X).transform(X)
