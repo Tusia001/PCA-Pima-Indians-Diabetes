@@ -1,5 +1,4 @@
 # moduł przygotowania danych dla Pima Indians Diabetes Database
-
 import numpy as np
 import pandas as pd
 from scipy.io import arff
