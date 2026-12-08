@@ -2,7 +2,7 @@
 Główny skrypt uruchomieniowy:
 1. Wczytanie i analiza zbioru Pima Indians Diabetes Database
 2. Podział na ciąg uczący i testujący + czyszczenie biologicznie niemożliwych zer
-3. Zastosowanie własnego algorytmu PCA (pca_custom.py)
+3. Zastosowanie własnego algorytmu PCA (my_pca.py)
 4. Eksperymenty: balansowanie klas, dobór liczby składowych PCA, dobór architektury sieci MLP
 5. Zapis wykresów i podsumowania wyników do folderu results/
 """
@@ -21,10 +21,10 @@ from data_preprocessing import (
     split_data,
 )
 from neural_network import compare_architectures, evaluate_model, train_mlp
-from pca_custom import CustomPCA
+from my_pca import PCA
 
 
-def plot_pca_variance(pca: CustomPCA, save_path):
+def plot_pca_variance(pca: PCA, save_path):
     """Zapisuje wykres udziału wyjaśnianej wariancji i wariancji skumulowanej."""
     n = len(pca.explained_variance_ratio_)
     xs = range(1, n + 1)
@@ -103,7 +103,7 @@ def main():
         print("Imputacja zer medianami ze zbioru uczącego:", {k: round(v, 2) for k, v in medians.items()}, "\n")
 
     # 4. Własny algorytm PCA (fit WYŁĄCZNIE na zbiorze uczącym!)
-    pca_full = CustomPCA(n_components=None, standardize=config.PCA_STANDARDIZE)
+    pca_full = PCA(n_components=None, standardize=config.PCA_STANDARDIZE)
     X_train_pca_full = pca_full.fit_transform(X_train_df.values)
     X_test_pca_full = pca_full.transform(X_test_df.values)
 

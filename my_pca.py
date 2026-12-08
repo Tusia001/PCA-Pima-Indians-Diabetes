@@ -8,7 +8,7 @@ wybór k głównych składowych i projekcja).
 import numpy as np
 
 
-class CustomPCA:
+class PCA:
     """
     Własna implementacja PCA (bez użycia sklearn.decomposition.PCA).
 
@@ -40,7 +40,7 @@ class CustomPCA:
         self.n_components_ = None
         self.components_ = None  # macierz projekcji W_k (n_features x k)
 
-    def fit(self, X: np.ndarray) -> "CustomPCA":
+    def fit(self, X: np.ndarray) -> "PCA":
         """Wyznacza parametry PCA wyłącznie na podstawie macierzy X (zbiór uczący)."""
         X = np.asarray(X, dtype=np.float64)
         n_samples, n_features = X.shape
