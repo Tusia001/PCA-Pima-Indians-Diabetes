@@ -210,17 +210,20 @@ def main():
     print(f"PCA: k={k} składowych ({pca_full.cumulative_variance_ratio_[k-1]*100:.2f}% wariancji)")
     print(f"Balansowanie: {config.BALANCE_METHOD} -> {len(y_train_bal)} próbek uczących")
     print(f"Sieć MLP: warstwy={config.NN_CONFIG['hidden_layer_sizes']}, epoki={final_metrics['n_iter']}")
+
     print(f"\n--- Stopień wyuczenia modelu ---")
     print(f"Train Accuracy (zbalansowany, {len(y_train_bal)} próbek): {train_bal_acc*100:.2f}%")
     print(f"Train Accuracy (oryginalny, {len(y_train)} próbek):   {train_orig_acc*100:.2f}%")
     print(f"Test Accuracy  (testowy, {total_test} próbek):      {final_metrics['accuracy']*100:.2f}% ({correct_test}/{total_test} poprawnych)")
     print(f"Różnica train (oryg.) - test:              {(train_orig_acc - final_metrics['accuracy'])*100:.2f} p.p.")
+
     print(f"\n--- Szczegółowe metryki na zbiorze testującym ---")
     print(f"Recall (czułość - wykrywalność chorych):   {final_metrics['recall']*100:.2f}% ({tp}/{tp+fn})")
     print(f"Specificity (swoistość - zdrowi):          {specificity*100:.2f}% ({tn}/{tn+fp})")
     print(f"Precision (precyzja):                      {final_metrics['precision']*100:.2f}%")
     print(f"F1-score:                                  {final_metrics['f1']*100:.2f}%")
     print(f"ROC-AUC:                                   {final_metrics['roc_auc']*100:.2f}%")
+
     print("\nMacierz pomyłek (Confusion Matrix):")
     print(cm)
     print(f"\nWykresy zapisano w: {config.RESULTS_DIR}")
