@@ -157,7 +157,7 @@ def main():
         X_train_pca, y_train.values, method=config.BALANCE_METHOD, random_state=config.RANDOM_STATE
     )
 
-    # 6. wpływ liczby składowych PCA (k = 2..8) na jakość sieci
+    # 6. Wpływ liczby składowych PCA (k = 2..8) na jakość sieci
     print(f"5. PORÓWNANIE LICZBY SKŁADOWYCH PCA (metoda={config.BALANCE_METHOD})")
     k_rows = []
     for k_val in range(2, X.shape[1] + 1):
