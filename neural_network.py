@@ -1,6 +1,6 @@
 """
 Moduł sieci neuronowej (MLP - Multi-Layer Perceptron) do klasyfikacji cukrzycy
-na danych po redukcji wymiarów własnym algorytmem PCA.
+na danych po redukcji wymiarów algorytmem PCA.
 """
 
 import numpy as np
@@ -13,7 +13,6 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.neural_network import MLPClassifier
-
 
 def train_mlp(X_train: np.ndarray, y_train: np.ndarray, nn_config: dict) -> MLPClassifier:
     """Tworzy i uczy sieć neuronową MLPClassifier z podaną konfiguracją."""
